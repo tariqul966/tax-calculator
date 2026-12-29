@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>বাংলাদেশ আয়কর ক্যালকুলেটর</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .calculator-card {
+            background: #ffffff;
+            padding: 25px 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            max-width: 450px;
+            width: 100%;
+        }
+        h2 {
+            text-align: center;
+            color: #1e3a8a;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #334155;
+            font-size: 14px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: #2563eb;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #1d4ed8;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-left: 4px solid #2563eb;
+            border-radius: 6px;
+            display: none;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #334155;
+        }
+        .result-row.total {
+            border-top: 1px solid #cbd5e1;
+            padding-top: 10px;
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            color: #0f172a;
+        }
+        .highlight {
+            color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <h2>বাংলাদেশ আয়কর ক্যালকুলেটর</h2>
+
+    <div class="form-group">
+        <label for="gender">করদাতার ধরন:</label>
+        <select id="gender">
+            <option value="male">সাধারণ পুরুষ করদাতা (করমুক্ত সীমা ৩,৫০,০০০ টাকা)</option>
+            <option value="female">মহিলা / ৬৫+ বয়সী করদাতা (করমুক্ত সীমা ৪,০০,০০০ টাকা)</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="monthlySalary">মাসিক বেতন (টাকা):</label>
+        <input type="number" id="monthlySalary" value="60000" placeholder="যেমন: 60000">
+    </div>
+
+    <div class="form-group">
+        <label for="bonus">বাৎসরিক মোট বোনাস (টাকা):</label>
+        <input type="number" id="bonus" value="20000" placeholder="যেমন: 20000">
+    </div>
+
+    <div class="form-group">
+        <label for="investment">বাৎসরিক বিনিয়োগ (DPS/সঞ্চয়পত্র ইত্যাদি - টাকা):</label>
+        <input type="number" id="investment" value="0" placeholder="কোনো বিনিয়োগ না থাকলে 0 দিন">
+    </div>
+
+    <div class="form-group">
+        <label for="area">বসবাসের এলাকা:</label>
+        <select id="area">
+            <option value="5000">ঢাকা / চট্টগ্রাম সিটি কর্পোরেশন (ন্যূনতম কর ৫,০০০)</option>
+            <option value="4000">অন্যান্য সিটি কর্পোরেশন (ন্যূনতম কর ৪,০০০)</option>
+            <option value="3000">সিটি কর্পোরেশনের বাইরে (ন্যূনতম কর ৩,০০০)</option>
+        </select>
+    </div>
+
+    <button onclick="calculateTax()">হিসাব করুন</button>
+
+    <div class="result-box" id="resultBox">
+        <div class="result-row">
+            <span>মোট বাৎসরিক আয়:</span>
+            <span id="resGross">0 টাকা</span>
+        </div>
+        <div class="result-row">
+            <span>করমুক্ত আয় (১/৩ বা সর্বোচ্চ ৪.৫ লক্ষ):</span>
+            <span id="resExempt">0 টাকা</span>
+        </div>
+        <div class="result-row">
+            <span>করযোগ্য আয়:</span>
+            <span id="resTaxable">0 টাকা</span>
+        </div>
+        <div class="result-row">
+            <span>মোট কর (রেয়াত ছাড়া):</span>
+            <span id="resTotalTax">0 টাকা</span>
+        </div>
+        <div class="result-row">
+            <span>বিনিয়োগ রেয়াত (সর্বোচ্চ ছাড়):</span>
+            <span id="resRebate">0 টাকা</span>
+        </div>
+        <div class="result-row total">
+            <span>চূড়ান্ত প্রদেয় কর (বছরে):</span>
+            <span class="highlight" id="resFinalTax">0 টাকা</span>
+        </div>
+        <div class="result-row">
+            <span>মাসিক আনুমানিক কর:</span>
+            <span id="resMonthlyTax">0 টাকা</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculateTax() {
+        const gender = document.getElementById('gender').value;
+        const monthlySalary = parseFloat(document.getElementById('monthlySalary').value) || 0;
+        const bonus = parseFloat(document.getElementById('bonus').value) || 0;
+        const investment = parseFloat(document.getElementById('investment').value) || 0;
+        const minTax = parseFloat(document.getElementById('area').value);
+
+        // ১. মোট বাৎসরিক আয়
+        const grossIncome = (monthlySalary * 12) + bonus;
+
+        // ২. করমুক্ত আয় (মোট আয়ের ১/৩ অংশ অথবা ৪,৫০,০০০ এর মধ্যে যেটি কম)
+        const exemptedIncome = Math.min(grossIncome / 3, 450000);
+
+        // ৩. করযোগ্য আয়
+        const taxableIncome = Math.max(0, grossIncome - exemptedIncome);
+
+        // ৪. করমুক্ত সীমা নির্ধারণ
+        let taxFreeLimit = (gender === 'female') ? 400000 : 350000;
+
+        // ৫. ট্যাক্স স্ল্যাব অনুযায়ী হিসাব
+        let remaining = taxableIncome;
+        let totalTax = 0;
+
+        // ধাপ ১: ০%
+        if (remaining > taxFreeLimit) {
+            remaining -= taxFreeLimit;
+        } else {
+            remaining = 0;
+        }
+
+        // ধাপ ২: পরবর্তী ১,০০,০০০ টাকা @ ৫%
+        if (remaining > 0) {
+            let slab = Math.min(remaining, 100000);
+            totalTax += slab * 0.05;
+            remaining -= slab;
+        }
+
+        // ধাপ ৩: পরবর্তী ৪,০০,০০০ টাকা @ ১০%
+        if (remaining > 0) {
+            let slab = Math.min(remaining, 400000);
+            totalTax += slab * 0.10;
+            remaining -= slab;
+        }
+
+        // ধাপ ৪: পরবর্তী ৫,০০,০০০ টাকা @ ১৫%
+        if (remaining > 0) {
+            let slab = Math.min(remaining, 500000);
+            totalTax += slab * 0.15;
+            remaining -= slab;
+        }
+
+        // ধাপ ৫: পরবর্তী ৫,০০,০০০ টাকা @ ২০%
+        if (remaining > 0) {
+            let slab = Math.min(remaining, 500000);
+            totalTax += slab * 0.20;
+            remaining -= slab;
+        }
+
+        // ধাপ ৬: অবশিষ্ট টাকা @ ২৫%
+        if (remaining > 0) {
+            totalTax += remaining * 0.25;
+        }
+
+        // ৬. বিনিয়োগ রেয়াত (সর্বনিম্ন: করযোগ্য আয়ের ৩%, প্রকৃত বিনিয়োগের ১৫%, অথবা ১০,০০,০০০ টাকা)
+        let rebate = 0;
+        if (investment > 0 && taxableIncome > 0) {
+            rebate = Math.min(taxableIncome * 0.03, investment * 0.15, 1000000);
+        }
+
+        // ৭. চূড়ান্ত কর
+        let finalTax = 0;
+        if (taxableIncome > taxFreeLimit) {
+            finalTax = totalTax - rebate;
+            if (finalTax < minTax) {
+                finalTax = minTax;
+            }
+        }
+
+        // ফলাফল দেখানো
+        document.getElementById('resGross').innerText = Math.round(grossIncome).toLocaleString() + ' টাকা';
+        document.getElementById('resExempt').innerText = Math.round(exemptedIncome).toLocaleString() + ' টাকা';
+        document.getElementById('resTaxable').innerText = Math.round(taxableIncome).toLocaleString() + ' টাকা';
+        document.getElementById('resTotalTax').innerText = Math.round(totalTax).toLocaleString() + ' টাকা';
+        document.getElementById('resRebate').innerText = Math.round(rebate).toLocaleString() + ' টাকা';
+        document.getElementById('resFinalTax').innerText = Math.round(finalTax).toLocaleString() + ' টাকা';
+        document.getElementById('resMonthlyTax').innerText = Math.round(finalTax / 12).toLocaleString() + ' টাকা';
+
+        document.getElementById('resultBox').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
